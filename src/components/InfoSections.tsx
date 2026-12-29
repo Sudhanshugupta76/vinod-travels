@@ -13,7 +13,8 @@ import {
   Star,
   Users,
 } from 'lucide-react';
-import { BULK_DISCOUNT_TIERS, FAQS, TESTIMONIALS } from '../data/fleetData';
+import { BULK_DISCOUNT_TIERS, BUSINESS_CONTACT, FAQS, TESTIMONIALS } from '../data/fleetData';
+import { TEXT, useLanguage } from '../i18n/LanguageContext';
 import { BrandMark } from './Navbar';
 
 interface InfoSectionsProps {
@@ -28,6 +29,14 @@ export const InfoSections: React.FC<InfoSectionsProps> = ({
   onOpenAuth,
 }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const { lang } = useLanguage();
+  const t = TEXT[lang];
+  const whyIcons = [BadgeCheck, Users, ShieldCheck, ReceiptIndianRupee, CalendarClock, Headphones];
+
+  const whatsappMsg =
+    lang === 'hi'
+      ? 'नमस्ते विनोद ट्रैवल्स, मुझे शादी/पार्टी के लिए गाड़ियाँ बुक करनी हैं।'
+      : 'Hello Vinod Travels, I want to book cars for an event.';
 
   return (
     <>
@@ -36,11 +45,10 @@ export const InfoSections: React.FC<InfoSectionsProps> = ({
         <div className="mx-auto max-w-[1200px]">
           <div className="max-w-[620px] mb-10">
             <h2 className="font-display font-bold text-[32px] sm:text-[42px] leading-[1.08] text-ink">
-              The more cars you book, the more you save.
+              {t.info.discountsHeading}
             </h2>
             <p className="mt-3 text-[15.5px] text-inkSoft">
-              No coupon codes or haggling. Bulk discounts automatically apply inside your
-              Fleet Cart whenever you combine Ertiga and other cars.
+              {t.info.discountsSub}
             </p>
           </div>
 
@@ -59,21 +67,19 @@ export const InfoSections: React.FC<InfoSectionsProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span className="text-[12.5px] font-semibold text-inkSoft">
-                      {tier.minCars}–{tier.maxCars} Cars
+                      {tier.minCars}–{tier.maxCars} {t.fleet.cars}
                     </span>
                     {isActive && (
                       <span className="px-2 py-0.5 rounded-full bg-electric text-white text-[10.5px] font-bold">
-                        Active
+                        {t.info.active}
                       </span>
                     )}
                   </div>
                   <p className="font-display font-bold text-[32px] text-ink leading-none">
-                    {tier.percent === 0 ? '0%' : `${tier.percent}% OFF`}
+                    {tier.percent === 0 ? '0%' : `${tier.percent}% ${t.fleet.off.toUpperCase()}`}
                   </p>
                   <p className="mt-2.5 text-[13px] text-inkSoft">
-                    {tier.percent === 0
-                      ? 'Transparent per-day & per-km rates for small family trips.'
-                      : `Automatic savings across all rental & decor items in your booking.`}
+                    {tier.percent === 0 ? t.info.standardDesc : t.info.bulkDesc}
                   </p>
                 </div>
               );
@@ -87,33 +93,12 @@ export const InfoSections: React.FC<InfoSectionsProps> = ({
         <div className="mx-auto max-w-[1200px]">
           <div className="text-center max-w-[560px] mx-auto mb-12">
             <h2 className="font-display font-bold text-[32px] sm:text-[40px] leading-[1.1] text-ink">
-              Book your fleet in 4 simple steps.
+              {t.info.stepsHeading}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              {
-                step: '01',
-                title: 'Choose your occasion',
-                desc: 'Pick Wedding/Baraat, Party, Outstation, Airport, Local, or Corporate dates.',
-              },
-              {
-                step: '02',
-                title: 'Mix up to 30 cars',
-                desc: 'Combine Ertiga with Innova Crysta, Dzire, Scorpio-N, or Tempo Traveller.',
-              },
-              {
-                step: '03',
-                title: 'Customize decor & details',
-                desc: 'Add satin ribbons or floral bridal styling and confirm your pickup venue.',
-              },
-              {
-                step: '04',
-                title: 'Track in My Bookings',
-                desc: 'Log in anytime to inspect car counts, download invoices, or rebook fast.',
-              },
-            ].map((item) => (
+            {t.info.steps.map((item) => (
               <div
                 key={item.step}
                 className="rounded-[22px] bg-white border border-hairline p-6"
@@ -138,58 +123,30 @@ export const InfoSections: React.FC<InfoSectionsProps> = ({
         <div className="mx-auto max-w-[1200px]">
           <div className="max-w-[580px] mb-10">
             <h2 className="font-display font-bold text-[32px] sm:text-[42px] leading-[1.08] text-ink">
-              Built for weddings, parties, and zero last-minute stress.
+              {t.info.whyHeading}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[
-              {
-                icon: BadgeCheck,
-                title: 'Ertiga-First Matched Fleet',
-                desc: 'Well-maintained Pearl Arctic White Maruti Suzuki Ertigas ready in coordinated convoys so your wedding photos look crisp.',
-              },
-              {
-                icon: Users,
-                title: 'Book 1 to 30 Cars Together',
-                desc: 'No juggling 5 different vendors. Manage your entire baraat or corporate guest list from one clean cart and invoice.',
-              },
-              {
-                icon: ShieldCheck,
-                title: 'Verified Uniformed Chauffeurs',
-                desc: 'Polite, highway-experienced drivers trained for late-night parties, bridal timing, and VIP family etiquette.',
-              },
-              {
-                icon: ReceiptIndianRupee,
-                title: 'Honest, Transparent Pricing',
-                desc: 'Upfront per-day, wedding package, and per-km fares with automatic bulk discounts and zero hidden surprises.',
-              },
-              {
-                icon: CalendarClock,
-                title: 'Dedicated Event Coordinator',
-                desc: 'Orders with 10+ cars get a Vinod Travels supervisor to align arrival times, venue parking, and backup cars.',
-              },
-              {
-                icon: Headphones,
-                title: '24/7 Dispatch Support',
-                desc: 'Need an extra Ertiga at midnight or delayed flight pickup? Call or WhatsApp our dispatch desk anytime.',
-              },
-            ].map((feat) => (
-              <div
-                key={feat.title}
-                className="rounded-[22px] bg-surface/65 border border-hairlineSoft p-6"
-              >
-                <div className="w-10 h-10 rounded-[14px] bg-white border border-hairlineSoft flex items-center justify-center mb-4">
-                  <feat.icon className="w-5 h-5 text-ink" />
+            {t.info.why.map((feat, idx) => {
+              const Icon = whyIcons[idx];
+              return (
+                <div
+                  key={feat.title}
+                  className="rounded-[22px] bg-surface/65 border border-hairlineSoft p-6"
+                >
+                  <div className="w-10 h-10 rounded-[14px] bg-white border border-hairlineSoft flex items-center justify-center mb-4">
+                    <Icon className="w-5 h-5 text-ink" />
+                  </div>
+                  <h3 className="font-display font-bold text-[17.5px] text-ink">
+                    {feat.title}
+                  </h3>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-inkSoft">
+                    {feat.desc}
+                  </p>
                 </div>
-                <h3 className="font-display font-bold text-[17.5px] text-ink">
-                  {feat.title}
-                </h3>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-inkSoft">
-                  {feat.desc}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -200,10 +157,10 @@ export const InfoSections: React.FC<InfoSectionsProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <h2 className="font-display font-bold text-[32px] sm:text-[42px] leading-[1.08] text-ink">
-                Trusted by families &amp; event hosts.
+                {t.info.reviewsHeading}
               </h2>
               <p className="mt-2 text-[15.5px] text-inkSoft">
-                4.9 average rating across wedding convoys, receptions, and outstation tours.
+                {t.info.reviewsSub}
               </p>
             </div>
             <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-hairline text-[13px] font-semibold text-ink shrink-0">
@@ -217,21 +174,21 @@ export const InfoSections: React.FC<InfoSectionsProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {TESTIMONIALS.map((t) => (
+            {TESTIMONIALS.map((item) => (
               <div
-                key={t.name}
+                key={item.name}
                 className="rounded-[22px] bg-white border border-hairline p-6 flex flex-col justify-between"
               >
-                <p className="text-[15.5px] leading-relaxed text-ink">“{t.quote}”</p>
+                <p className="text-[15.5px] leading-relaxed text-ink">“{item.quote}”</p>
                 <div className="mt-6 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-surface border border-hairlineSoft flex items-center justify-center text-[13px] font-bold text-ink">
-                    {t.initials}
+                    {item.initials}
                   </div>
                   <div>
                     <p className="text-[14px] font-bold text-ink leading-tight">
-                      {t.name}
+                      {item.name}
                     </p>
-                    <p className="text-[12.5px] text-inkSoft">{t.event}</p>
+                    <p className="text-[12.5px] text-inkSoft">{item.event}</p>
                   </div>
                 </div>
               </div>
@@ -245,7 +202,7 @@ export const InfoSections: React.FC<InfoSectionsProps> = ({
         <div className="mx-auto max-w-[820px]">
           <div className="text-center mb-10">
             <h2 className="font-display font-bold text-[32px] sm:text-[40px] leading-[1.1] text-ink">
-              Frequently asked questions.
+              {t.info.faqHeading}
             </h2>
           </div>
 
@@ -283,14 +240,13 @@ export const InfoSections: React.FC<InfoSectionsProps> = ({
       <section className="px-4 sm:px-6 pb-16 bg-white">
         <div className="mx-auto max-w-[1200px] rounded-[28px] bg-ink text-white px-6 py-12 sm:p-16 text-center">
           <p className="text-[12.5px] font-semibold uppercase tracking-widest text-blue-400 mb-3">
-            Vinod Travels · Direct Fleet Booking
+            {t.info.ctaEyebrow}
           </p>
-          <h2 className="font-display font-bold text-[32px] sm:text-[48px] leading-[1.06] max-w-[700px] mx-auto">
-            Ready to lock your Ertiga &amp; wedding convoy?
+          <h2 className="font-display font-bold text-[32px] sm:text-[48px] leading-[1.08] max-w-[720px] mx-auto">
+            {t.info.ctaHeading}
           </h2>
           <p className="mt-4 text-[15.5px] text-white/75 max-w-[540px] mx-auto">
-            Reserve 1 car or up to 30 cars online in minutes. Create a free account to
-            manage every trip and invoice anytime.
+            {t.info.ctaSub}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -298,43 +254,43 @@ export const InfoSections: React.FC<InfoSectionsProps> = ({
               onClick={onScrollFleet}
               className="h-12 px-7 rounded-full bg-white text-ink text-[14.5px] font-semibold hover:bg-neutral-100 transition-colors"
             >
-              Build your fleet now
+              {t.info.ctaPrimary}
             </button>
             <button
               onClick={() => onOpenAuth('signup')}
               className="h-12 px-7 rounded-full bg-white/10 text-white border border-white/20 text-[14.5px] font-semibold hover:bg-white/15 transition-colors"
             >
-              Create free account
+              {t.info.ctaSecondary}
             </button>
           </div>
 
           <div className="mt-8 pt-8 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[13.5px] text-white/75">
             <a
-              href="tel:+919876543210"
+              href={`tel:${BUSINESS_CONTACT.phoneIntl}`}
               className="inline-flex items-center gap-2 hover:text-white transition-colors"
             >
               <Phone className="w-4 h-4 text-blue-400" />
-              +91 98765 43210
+              {BUSINESS_CONTACT.phoneDisplay}
             </a>
             <a
-              href="https://wa.me/919876543210?text=Hello%20Vinod%20Travels%2C%20I%20want%20to%20book%20cars%20for%20an%20event."
+              href={BUSINESS_CONTACT.whatsappUrl(whatsappMsg)}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 hover:text-white transition-colors"
             >
               <MessageCircle className="w-4 h-4 text-blue-400" />
-              WhatsApp Dispatch
+              {t.info.whatsappDispatch} ({BUSINESS_CONTACT.phoneRaw})
             </a>
             <a
-              href="mailto:booking@vinodtravels.in"
+              href={`mailto:${BUSINESS_CONTACT.email}`}
               className="inline-flex items-center gap-2 hover:text-white transition-colors"
             >
               <Mail className="w-4 h-4 text-blue-400" />
-              booking@vinodtravels.in
+              {BUSINESS_CONTACT.email}
             </a>
             <span className="inline-flex items-center gap-2">
               <MapPin className="w-4 h-4 text-blue-400" />
-              Available 24/7 for Wedding &amp; Outstation
+              {t.info.availableNote}
             </span>
           </div>
         </div>
@@ -346,31 +302,31 @@ export const InfoSections: React.FC<InfoSectionsProps> = ({
           <div className="flex items-center gap-2.5">
             <BrandMark className="w-6 h-6" />
             <span className="font-display font-bold text-[14.5px] text-ink">
-              Vinod Travels
+              {t.brand}
             </span>
             <span className="text-[12.5px] text-inkSoft">
-              · Ertiga &amp; Bulk Car Booking
+              · {t.info.footerTagline}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-5 text-[13px] text-inkSoft">
             <a href="#fleet" className="hover:text-ink transition-colors">
-              Fleet
+              {t.nav.fleet}
             </a>
             <a href="#packages" className="hover:text-ink transition-colors">
-              Packages
+              {t.nav.packages}
             </a>
             <a href="#discounts" className="hover:text-ink transition-colors">
-              Discounts
+              {t.nav.discounts}
             </a>
             <a href="#reviews" className="hover:text-ink transition-colors">
-              Reviews
+              {t.nav.reviews}
             </a>
             <a href="#faq" className="hover:text-ink transition-colors">
-              FAQ
+              {t.nav.faq}
             </a>
           </div>
           <p className="text-[12.5px] text-inkSoft">
-            © {new Date().getFullYear()} Vinod Travels. All rights reserved.
+            © {new Date().getFullYear()} {t.brand}. {t.info.rights}
           </p>
         </div>
       </footer>

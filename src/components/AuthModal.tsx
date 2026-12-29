@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Sparkles, X } from 'lucide-react';
+import { TEXT, useLanguage } from '../i18n/LanguageContext';
 import { DEMO_USER } from '../utils/storage';
 import { AuthModalMode, UserAccount } from '../types';
 import { BrandMark } from './Navbar';
@@ -22,6 +23,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onQuickDemoLogin,
 }) => {
   const [mode, setMode] = useState<AuthModalMode>(initialMode);
+  const { lang } = useLanguage();
+  const t = TEXT[lang];
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState('');
 
@@ -88,16 +91,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         <div className="flex items-center gap-2.5 mb-5">
           <BrandMark className="w-8 h-8" />
-          <span className="font-display font-bold text-[17px] text-ink">Vinod Travels</span>
+          <span className="font-display font-bold text-[17px] text-ink">{t.brand}</span>
         </div>
 
         <h3 className="font-display font-bold text-[24px] text-ink leading-tight">
-          {mode === 'login' ? 'Welcome back' : 'Create your account'}
+          {mode === 'login' ? t.auth.welcomeTitle : t.auth.signupTitle}
         </h3>
         <p className="mt-1 text-[13.5px] text-inkSoft">
-          {mode === 'login'
-            ? 'Sign in to view all your car bookings, invoices, and saved fleets.'
-            : 'Register once to self-book up to 30 cars and track every event.'}
+          {mode === 'login' ? t.auth.welcomeSub : t.auth.signupSub}
         </p>
 
         {/* Pill Mode Switcher */}
@@ -112,7 +113,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               mode === 'login' ? 'bg-white text-ink shadow-sm' : 'text-inkSoft'
             }`}
           >
-            Log in
+            {t.nav.login}
           </button>
           <button
             type="button"
@@ -124,7 +125,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               mode === 'signup' ? 'bg-white text-ink shadow-sm' : 'text-inkSoft'
             }`}
           >
-            Sign up
+            {t.nav.signup}
           </button>
         </div>
 
@@ -139,14 +140,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <Sparkles className="w-4 h-4 text-electric shrink-0" />
               <div>
                 <p className="text-[12.5px] font-semibold text-ink">
-                  Try demo account instantly
+                  {t.auth.demoTitle}
                 </p>
                 <p className="text-[11px] text-inkSoft">
-                  {DEMO_USER.email} · 2 sample bookings loaded
+                  {DEMO_USER.email} · {t.auth.demoSub}
                 </p>
               </div>
             </div>
-            <span className="text-[12px] font-semibold text-electric shrink-0">Use →</span>
+            <span className="text-[12px] font-semibold text-electric shrink-0">{t.auth.demoUse}</span>
           </button>
         )}
 
@@ -243,7 +244,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             type="submit"
             className="mt-2 w-full h-11 rounded-full bg-ink text-white text-[14px] font-semibold hover:bg-neutral-800 transition-colors"
           >
-            {mode === 'login' ? 'Log in to Vinod Travels' : 'Create account'}
+            {mode === 'login' ? t.auth.loginBtn : t.auth.signupBtn}
           </button>
         </form>
       </div>

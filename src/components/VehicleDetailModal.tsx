@@ -1,6 +1,7 @@
 import React from 'react';
 import { Briefcase, Check, Fuel, Minus, Plus, Settings2, Snowflake, Star, Users, X } from 'lucide-react';
 import { DECOR_PRICING } from '../data/fleetData';
+import { TEXT, useLanguage } from '../i18n/LanguageContext';
 import { DecorOption, TripType, Vehicle } from '../types';
 import { formatINR } from '../utils/storage';
 
@@ -27,6 +28,8 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
   onSetDecor,
   onOpenCart,
 }) => {
+  const { lang } = useLanguage();
+  const t = TEXT[lang];
   if (!vehicle) return null;
 
   const isWedding = tripType === 'wedding';
@@ -63,7 +66,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
               </span>
             )}
             <span className="px-3 py-1 rounded-full bg-white/95 border border-hairlineSoft text-ink text-[12px] font-medium">
-              {vehicle.availableUnits} units available
+              {vehicle.availableUnits} {t.detail.unitsAvailable}
             </span>
           </div>
         </div>
@@ -81,7 +84,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
             </div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface text-[13px] font-bold text-ink">
               <Star className="w-3.5 h-3.5 fill-ink text-ink" />
-              {vehicle.rating.toFixed(1)} rating
+              {vehicle.rating.toFixed(1)} {t.detail.rating}
             </div>
           </div>
 
@@ -92,11 +95,11 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
           {/* Specs Grid */}
           <div className="mt-5 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             {[
-              { icon: Users, label: 'Capacity', value: `${vehicle.seats} Seats` },
-              { icon: Briefcase, label: 'Luggage', value: `${vehicle.luggage} Bags` },
-              { icon: Fuel, label: 'Fuel', value: vehicle.fuel },
-              { icon: Settings2, label: 'Gearbox', value: vehicle.transmission },
-              { icon: Snowflake, label: 'Cooling', value: vehicle.ac },
+              { icon: Users, label: t.detail.capacity, value: `${vehicle.seats} ${t.fleet.seats}` },
+              { icon: Briefcase, label: t.detail.luggage, value: `${vehicle.luggage} ${t.fleet.bags}` },
+              { icon: Fuel, label: t.detail.fuel, value: vehicle.fuel },
+              { icon: Settings2, label: t.detail.gearbox, value: vehicle.transmission },
+              { icon: Snowflake, label: t.detail.cooling, value: vehicle.ac },
             ].map((spec) => (
               <div
                 key={spec.label}
@@ -125,25 +128,25 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
           <div className="mt-6 grid grid-cols-3 gap-2.5 p-3.5 rounded-[18px] bg-surface">
             <div>
               <p className="text-[11px] font-medium text-inkSoft uppercase tracking-wide">
-                Local / Party
+                {t.detail.localParty}
               </p>
               <p className="mt-0.5 font-display font-bold text-[17px] text-ink">
                 {formatINR(vehicle.pricePerDay)}
-                <span className="text-[11px] font-normal text-inkSoft"> /day</span>
+                <span className="text-[11px] font-normal text-inkSoft"> {t.fleet.perDay}</span>
               </p>
             </div>
             <div>
               <p className="text-[11px] font-medium text-inkSoft uppercase tracking-wide">
-                Wedding / Baraat
+                {t.detail.weddingBaraat}
               </p>
               <p className="mt-0.5 font-display font-bold text-[17px] text-ink">
                 {formatINR(vehicle.weddingPackageRate)}
-                <span className="text-[11px] font-normal text-inkSoft"> /day</span>
+                <span className="text-[11px] font-normal text-inkSoft"> {t.fleet.perDay}</span>
               </p>
             </div>
             <div>
               <p className="text-[11px] font-medium text-inkSoft uppercase tracking-wide">
-                Outstation
+                {t.detail.outstation}
               </p>
               <p className="mt-0.5 font-display font-bold text-[17px] text-ink">
                 ₹{vehicle.pricePerKm}
@@ -155,7 +158,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
           {/* Optional Decor Selection */}
           <div className="mt-5">
             <p className="text-[12.5px] font-semibold text-ink mb-2">
-              Optional styling for wedding &amp; events
+              {t.detail.stylingTitle}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {(Object.keys(DECOR_PRICING) as DecorOption[]).map((key) => {
@@ -172,13 +175,13 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[13px] font-semibold">{opt.label}</span>
+                      <span className="text-[13px] font-semibold">{t.decorLabels[key]}</span>
                       <span
                         className={`text-[12px] font-medium ${
                           active ? 'text-white/80' : 'text-inkSoft'
                         }`}
                       >
-                        {opt.price === 0 ? 'Free' : `+${formatINR(opt.price)}`}
+                        {opt.price === 0 ? t.detail.free : `+${formatINR(opt.price)}`}
                       </span>
                     </div>
                     <p
@@ -197,7 +200,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
           {/* Sticky Bottom Control */}
           <div className="mt-6 pt-5 border-t border-hairlineSoft flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="text-[13px] font-medium text-inkSoft">Quantity</span>
+              <span className="text-[13px] font-medium text-inkSoft">{t.detail.quantity}</span>
               <div className="inline-flex items-center h-10 rounded-full bg-surface border border-hairline p-0.5">
                 <button
                   onClick={() => onSetQuantity(vehicle.id, Math.max(0, quantity - 1))}
@@ -220,7 +223,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 </button>
               </div>
               <span className="text-[12px] text-inkSoft">
-                max {maxAllowed} right now
+                {maxAllowed} {t.detail.maxNow}
               </span>
             </div>
 
@@ -231,7 +234,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                   disabled={maxAllowed <= 0}
                   className="h-11 px-6 rounded-full bg-ink text-white text-[13.5px] font-semibold hover:bg-neutral-800 transition-colors disabled:opacity-40"
                 >
-                  Add to fleet · {formatINR(activeRate)}/day
+                  {t.detail.addToFleet} · {formatINR(activeRate)}{t.fleet.perDay}
                 </button>
               ) : (
                 <button
@@ -241,7 +244,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                   }}
                   className="h-11 px-6 rounded-full bg-ink text-white text-[13.5px] font-semibold hover:bg-neutral-800 transition-colors"
                 >
-                  Proceed with {quantity} car{quantity > 1 ? 's' : ''}
+                  {t.detail.proceedWith} {quantity} {t.fleet.cars}
                 </button>
               )}
             </div>

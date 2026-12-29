@@ -3,6 +3,7 @@ import {
   ArrowRight,
   CalendarCheck,
   CheckCircle2,
+  MessageCircle,
   Search,
   ShoppingBag,
   SlidersHorizontal,
@@ -10,12 +11,14 @@ import {
   X,
 } from 'lucide-react';
 import {
+  BUSINESS_CONTACT,
   CATEGORIES,
   DECOR_PRICING,
   getBulkDiscountPercent,
   MAX_TOTAL_CARS,
   VEHICLES,
 } from './data/fleetData';
+import { TEXT, useLanguage } from './i18n/LanguageContext';
 import {
   AuthModalMode,
   BookingDetails,
@@ -57,6 +60,8 @@ function getTodayISO(offsetDays = 0): string {
 }
 
 export function App() {
+  const { lang } = useLanguage();
+  const t = TEXT[lang];
   // User & Bookings state (persisted in localStorage)
   const [users, setUsers] = useState<UserAccount[]>(() => loadUsers());
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(() =>
@@ -447,12 +452,12 @@ export function App() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
               <div>
                 <h2 className="font-display font-bold text-[32px] sm:text-[42px] leading-[1.08] text-ink">
-                  Explore our fleet.
+                  {t.fleet.heading}
                 </h2>
                 <p className="mt-2 text-[15.5px] text-inkSoft max-w-[540px]">
-                  Pick Maruti Suzuki Ertiga and mix any other vehicle together — up to{' '}
-                  <strong className="text-ink font-semibold">30 cars</strong> in a single
-                  booking.
+                  {t.fleet.subheadingPre}{' '}
+                  <strong className="text-ink font-semibold">{t.fleet.subheadingBold}</strong>{' '}
+                  {t.fleet.subheadingPost}
                 </p>
               </div>
 
@@ -460,14 +465,14 @@ export function App() {
               <div className="rounded-[18px] bg-surface border border-hairlineSoft px-4 py-3 min-w-[260px]">
                 <div className="flex items-center justify-between text-[12px] mb-1.5">
                   <span className="font-semibold text-ink">
-                    Your Fleet: {totalCars} / {MAX_TOTAL_CARS} cars
+                    {t.fleet.yourFleet}: {totalCars} / {MAX_TOTAL_CARS} {t.fleet.cars}
                   </span>
                   {bulkDiscountPercent > 0 ? (
                     <span className="font-bold text-electric">
-                      {bulkDiscountPercent}% off
+                      {bulkDiscountPercent}% {t.fleet.off}
                     </span>
                   ) : (
-                    <span className="text-inkSoft">5+ for 5% off</span>
+                    <span className="text-inkSoft">{t.fleet.fivePlusHint}</span>
                   )}
                 </div>
                 <div className="h-1.5 rounded-full bg-hairline overflow-hidden">
@@ -497,7 +502,7 @@ export function App() {
                           : 'bg-surface text-inkSoft hover:text-ink hover:bg-surfaceHover'
                       }`}
                     >
-                      {cat.label}
+                      {t.categoryLabels[cat.id]}
                     </button>
                   );
                 })}
@@ -511,7 +516,7 @@ export function App() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search Ertiga, SUV..."
+                    placeholder={t.fleet.searchPlaceholder}
                     className="w-full h-9 pl-9 pr-3 rounded-full bg-surface text-[13px] text-ink placeholder:text-inkFaint outline-none focus:ring-2 focus:ring-ink/15"
                   />
                 </div>
@@ -526,9 +531,9 @@ export function App() {
                     }
                     className="h-9 pl-8 pr-4 rounded-full bg-surface text-[13px] font-medium text-ink outline-none cursor-pointer"
                   >
-                    <option value="featured">Featured</option>
-                    <option value="price_asc">Price: Low</option>
-                    <option value="seats_desc">Most Seats</option>
+                    <option value="featured">{t.fleet.sortFeatured}</option>
+                    <option value="price_asc">{t.fleet.sortLow}</option>
+                    <option value="seats_desc">{t.fleet.sortSeats}</option>
                   </select>
                 </div>
               </div>
@@ -538,10 +543,10 @@ export function App() {
             {filteredVehicles.length === 0 ? (
               <div className="rounded-[24px] bg-surface border border-hairlineSoft py-16 text-center">
                 <p className="font-display font-bold text-[19px] text-ink">
-                  No matching cars found
+                  {t.fleet.noMatchTitle}
                 </p>
                 <p className="mt-1 text-[14px] text-inkSoft">
-                  Try clearing your search or switching to “All Fleet”.
+                  {t.fleet.noMatchSub}
                 </p>
                 <button
                   onClick={() => {
@@ -550,7 +555,7 @@ export function App() {
                   }}
                   className="mt-4 h-9 px-5 rounded-full bg-ink text-white text-[13px] font-semibold"
                 >
-                  Reset filters
+                  {t.fleet.resetFilters}
                 </button>
               </div>
             ) : (
@@ -609,16 +614,16 @@ export function App() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-[13.5px] font-bold truncate">
-                    {totalCars} / {MAX_TOTAL_CARS} cars selected
+                    {totalCars} / {MAX_TOTAL_CARS} {t.fleet.cars} {t.fleet.selected}
                   </span>
                   {bulkDiscountPercent > 0 && (
                     <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-electric text-white text-[10.5px] font-bold">
-                      {bulkDiscountPercent}% off
+                      {bulkDiscountPercent}% {t.fleet.off}
                     </span>
                   )}
                 </div>
                 <p className="text-[12px] text-white/70 truncate tabular-nums">
-                  Est. {formatINR(estimatedGrandTotal)} for {days} day{days > 1 ? 's' : ''}
+                  {t.fleet.estFor} {formatINR(estimatedGrandTotal)} · {days} {days > 1 ? t.fleet.days : t.fleet.day}
                 </p>
               </div>
             </div>
@@ -628,7 +633,7 @@ export function App() {
               className="shrink-0 h-10 px-5 rounded-full bg-white text-ink text-[13.5px] font-semibold hover:bg-neutral-100 transition-colors inline-flex items-center gap-1.5"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
-              Review &amp; Book
+              {t.fleet.reviewAndBook}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -743,6 +748,19 @@ export function App() {
             </div>
 
             <div className="mt-6 flex flex-col gap-2">
+              <a
+                href={BUSINESS_CONTACT.whatsappUrl(
+                  `Hello Vinod Travels! New booking confirmed: ${confirmedBooking.id} | ${confirmedBooking.totalCars} cars | Date: ${confirmedBooking.pickupDate} | Venue: ${confirmedBooking.pickupLocation} | Est. Total: ${formatINR(
+                    confirmedBooking.grandTotal
+                  )}`
+                )}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full h-11 rounded-full bg-electric text-white text-[14px] font-semibold hover:bg-electricHover inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                {t.bookings.sendWhatsapp}
+              </a>
               <button
                 onClick={() => {
                   setConfirmedBooking(null);
@@ -751,13 +769,13 @@ export function App() {
                 className="w-full h-11 rounded-full bg-ink text-white text-[14px] font-semibold hover:bg-neutral-800 inline-flex items-center justify-center gap-2"
               >
                 <CalendarCheck className="w-4 h-4" />
-                View in My Bookings
+                {t.bookings.viewMyBookings}
               </button>
               <button
                 onClick={() => setConfirmedBooking(null)}
                 className="w-full h-10 rounded-full bg-surface text-ink text-[13.5px] font-medium hover:bg-surfaceHover"
               >
-                Done
+                {t.bookings.done}
               </button>
             </div>
           </div>

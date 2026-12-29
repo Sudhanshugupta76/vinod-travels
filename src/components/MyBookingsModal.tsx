@@ -10,6 +10,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { DECOR_PRICING, TRIP_TYPES } from '../data/fleetData';
+import { TEXT, useLanguage } from '../i18n/LanguageContext';
 import { BookingRecord, BookingStatus, UserAccount } from '../types';
 import { formatDisplayDate, formatINR } from '../utils/storage';
 
@@ -32,6 +33,8 @@ export const MyBookingsModal: React.FC<MyBookingsModalProps> = ({
 }) => {
   const [filter, setFilter] = useState<'All' | BookingStatus>('All');
   const [invoiceBooking, setInvoiceBooking] = useState<BookingRecord | null>(null);
+  const { lang } = useLanguage();
+  const t = TEXT[lang];
 
   if (!isOpen || !user) return null;
 
@@ -72,10 +75,10 @@ export const MyBookingsModal: React.FC<MyBookingsModalProps> = ({
         <div className="px-6 py-5 border-b border-hairline flex items-center justify-between gap-4">
           <div>
             <h2 className="font-display font-bold text-[22px] sm:text-[25px] text-ink leading-tight">
-              My Bookings
+              {t.bookings.title}
             </h2>
             <p className="text-[13px] text-inkSoft">
-              Signed in as <span className="font-semibold text-ink">{user.name}</span> ·{' '}
+              {t.bookings.signedInAs} <span className="font-semibold text-ink">{user.name}</span> ·{' '}
               {user.phone}
             </p>
           </div>
@@ -96,7 +99,7 @@ export const MyBookingsModal: React.FC<MyBookingsModalProps> = ({
               <div className="flex flex-wrap items-start justify-between gap-4 pb-3.5 border-b border-hairline">
                 <div>
                   <p className="text-[11.5px] font-semibold uppercase tracking-wider text-electric">
-                    Booking Invoice · Vinod Travels
+                    {t.bookings.invoiceHeading}
                   </p>
                   <h3 className="mt-0.5 font-display font-bold text-[22px] text-ink">
                     {invoiceBooking.id}
@@ -112,13 +115,13 @@ export const MyBookingsModal: React.FC<MyBookingsModalProps> = ({
                     className="h-9 px-4 rounded-full bg-ink text-white text-[13px] font-semibold inline-flex items-center gap-1.5"
                   >
                     <Printer className="w-3.5 h-3.5" />
-                    Print / Save PDF
+                    {t.bookings.printPdf}
                   </button>
                   <button
                     onClick={() => setInvoiceBooking(null)}
                     className="h-9 px-4 rounded-full bg-surface text-ink text-[13px] font-medium"
                   >
-                    Back
+                    {t.bookings.back}
                   </button>
                 </div>
               </div>
@@ -212,9 +215,9 @@ export const MyBookingsModal: React.FC<MyBookingsModalProps> = ({
               {/* Quick Stats Row */}
               <div className="grid grid-cols-3 gap-3 mb-5">
                 {[
-                  { label: 'Total Bookings', value: userBookings.length },
-                  { label: 'Active Trips', value: activeCount },
-                  { label: 'Total Cars Booked', value: totalCarsBooked },
+                  { label: t.bookings.totalBookings, value: userBookings.length },
+                  { label: t.bookings.activeTrips, value: activeCount },
+                  { label: t.bookings.totalCarsBooked, value: totalCarsBooked },
                 ].map((stat) => (
                   <div
                     key={stat.label}
@@ -354,14 +357,14 @@ export const MyBookingsModal: React.FC<MyBookingsModalProps> = ({
                               className="h-8 px-3.5 rounded-full bg-surface hover:bg-surfaceHover text-ink text-[12.5px] font-semibold inline-flex items-center gap-1.5"
                             >
                               <Printer className="w-3.5 h-3.5" />
-                              Invoice
+                              {t.bookings.invoice}
                             </button>
                             <button
                               onClick={() => onRebook(booking)}
                               className="h-8 px-3.5 rounded-full bg-ink hover:bg-neutral-800 text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
-                              Rebook fleet
+                              {t.bookings.rebook}
                             </button>
                             {booking.status === 'Confirmed' && (
                               <button
@@ -369,7 +372,7 @@ export const MyBookingsModal: React.FC<MyBookingsModalProps> = ({
                                 className="h-8 px-3.5 rounded-full border border-red-200 text-red-600 hover:bg-red-50 text-[12.5px] font-semibold inline-flex items-center gap-1.5"
                               >
                                 <XCircle className="w-3.5 h-3.5" />
-                                Cancel
+                                {t.bookings.cancel}
                               </button>
                             )}
                           </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Check, Layers, Sparkles } from 'lucide-react';
 import { EVENT_PACKAGES, VEHICLES } from '../data/fleetData';
+import { TEXT, useLanguage } from '../i18n/LanguageContext';
 import { EventPackage } from '../types';
 import { formatINR } from '../utils/storage';
 
@@ -9,6 +10,9 @@ interface PackagesSectionProps {
 }
 
 export const PackagesSection: React.FC<PackagesSectionProps> = ({ onSelectPackage }) => {
+  const { lang } = useLanguage();
+  const t = TEXT[lang];
+
   return (
     <section id="packages" className="py-16 sm:py-22 px-4 sm:px-6 bg-subtle border-y border-hairlineSoft">
       <div className="mx-auto max-w-[1200px]">
@@ -16,19 +20,18 @@ export const PackagesSection: React.FC<PackagesSectionProps> = ({ onSelectPackag
           <div className="max-w-[580px]">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-hairline text-[12px] font-semibold text-ink mb-3">
               <Sparkles className="w-3.5 h-3.5 text-electric" />
-              Ready-made Shadi &amp; Party Fleets
+              {t.packages.badge}
             </div>
             <h2 className="font-display font-bold text-[32px] sm:text-[42px] leading-[1.08] text-ink">
-              Pre-built convoys, ready in one click.
+              {t.packages.heading}
             </h2>
             <p className="mt-3 text-[15.5px] text-inkSoft">
-              Start with our most booked wedding and party combinations, then adjust any
-              car count up to 30 vehicles inside your Fleet Cart.
+              {t.packages.subheading}
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-inkSoft shrink-0">
             <Layers className="w-4 h-4 text-ink" />
-            All packages include uniformed drivers
+            {t.packages.note}
           </span>
         </div>
 
@@ -134,7 +137,7 @@ export const PackagesSection: React.FC<PackagesSectionProps> = ({ onSelectPackag
                         isHero ? 'text-white/60' : 'text-inkSoft'
                       }`}
                     >
-                      {pkg.totalCars} Cars · Est. / event day
+                      {pkg.totalCars} {t.fleet.cars} · {t.packages.estPerDay}
                     </p>
                     <div className="flex items-baseline gap-2">
                       <span className="font-display font-bold text-[22px] tabular-nums">
@@ -159,7 +162,7 @@ export const PackagesSection: React.FC<PackagesSectionProps> = ({ onSelectPackag
                       : 'bg-ink text-white hover:bg-neutral-800'
                   }`}
                 >
-                  Load {pkg.totalCars} cars into cart
+                  {t.packages.loadPrefix} {pkg.totalCars} {t.packages.loadSuffix}
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

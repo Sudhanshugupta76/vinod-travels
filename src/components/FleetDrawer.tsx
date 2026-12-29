@@ -6,6 +6,7 @@ import {
   Car,
   CheckCircle2,
   MapPin,
+  MessageCircle,
   Minus,
   Plus,
   ShieldCheck,
@@ -15,11 +16,13 @@ import {
 } from 'lucide-react';
 import {
   BULK_DISCOUNT_TIERS,
+  BUSINESS_CONTACT,
   DECOR_PRICING,
   getBulkDiscountPercent,
   MAX_TOTAL_CARS,
   TRIP_TYPES,
 } from '../data/fleetData';
+import { TEXT, useLanguage } from '../i18n/LanguageContext';
 import {
   BookingDetails,
   DecorOption,
@@ -66,6 +69,8 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
     'Pay Advance (20%)' | 'Pay at Pickup' | 'UPI / Bank Invoice'
   >('Pay Advance (20%)');
   const [error, setError] = useState<string>('');
+  const { lang } = useLanguage();
+  const t = TEXT[lang];
 
   if (!isOpen) return null;
 
@@ -152,11 +157,10 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
             )}
             <div>
               <h2 className="font-display font-bold text-[19px] text-ink leading-tight">
-                {step === 'fleet' ? 'Your Fleet Cart' : 'Trip & Event Details'}
+                {step === 'fleet' ? t.drawer.titleFleet : t.drawer.titleDetails}
               </h2>
               <p className="text-[12.5px] text-inkSoft">
-                {totalCars} of {MAX_TOTAL_CARS} cars selected · {days} day
-                {days > 1 ? 's' : ''}
+                {totalCars} / {MAX_TOTAL_CARS} {t.fleet.cars} · {days} {days > 1 ? t.fleet.days : t.fleet.day}
               </p>
             </div>
           </div>
@@ -174,15 +178,15 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
         <div className="px-5 sm:px-6 py-3 bg-subtle border-b border-hairlineSoft">
           <div className="flex items-center justify-between text-[12px] mb-1.5">
             <span className="font-semibold text-ink">
-              Fleet capacity: {totalCars} / {MAX_TOTAL_CARS} cars
+              {t.drawer.capacityLabel}: {totalCars} / {MAX_TOTAL_CARS} {t.fleet.cars}
             </span>
             {bulkDiscountPercent > 0 ? (
               <span className="font-semibold text-electric">
-                {bulkDiscountPercent}% bulk discount unlocked
+                {bulkDiscountPercent}% {t.drawer.discountUnlocked}
               </span>
             ) : nextTier ? (
               <span className="text-inkSoft">
-                Add {carsToNextTier} more for {nextTier.percent}% off
+                {t.drawer.addMorePrefix} {carsToNextTier} {t.drawer.addMoreSuffix} {nextTier.percent}% {t.fleet.off}
               </span>
             ) : null}
           </div>
@@ -209,11 +213,10 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
                 <Car className="w-7 h-7 text-inkSoft" />
               </div>
               <h3 className="font-display font-bold text-[19px] text-ink">
-                Your fleet is empty
+                {t.drawer.emptyTitle}
               </h3>
               <p className="mt-1.5 text-[14px] text-inkSoft max-w-[300px]">
-                Add Maruti Suzuki Ertiga along with Innova Crysta, Dzire, Scorpio-N, or
-                Tempo Traveller — up to 30 cars in one booking.
+                {t.drawer.emptySub}
               </p>
               <button
                 onClick={() => {
@@ -222,20 +225,20 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
                 }}
                 className="mt-6 h-10 px-6 rounded-full bg-ink text-white text-[13.5px] font-semibold hover:bg-neutral-800 transition-colors"
               >
-                Browse fleet
+                {t.drawer.browseFleet}
               </button>
             </div>
           ) : step === 'fleet' ? (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <p className="text-[12.5px] font-medium text-inkSoft">
-                  Mix multiple models freely up to 30 total cars.
+                  {t.drawer.mixHint}
                 </p>
                 <button
                   onClick={onClearFleet}
                   className="text-[12px] font-medium text-inkSoft hover:text-red-600 transition-colors"
                 >
-                  Clear all
+                  {t.drawer.clearAll}
                 </button>
               </div>
 
@@ -323,7 +326,7 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
                                 : 'bg-surface text-inkSoft hover:text-ink'
                             }`}
                           >
-                            {opt.label}
+                            {t.decorLabels[dk]}
                             {opt.price > 0 ? ` +₹${opt.price}` : ''}
                           </button>
                         );
@@ -343,7 +346,7 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
                   className="w-full py-3 rounded-[16px] border border-dashed border-neutral-300 text-[13px] font-semibold text-inkSoft hover:text-ink hover:border-ink hover:bg-surface/60 transition-all flex items-center justify-center gap-1.5"
                 >
                   <Plus className="w-4 h-4" />
-                  Add more cars ({remainingSlots} slot{remainingSlots > 1 ? 's' : ''} left)
+                  {t.drawer.addMoreBtn} ({remainingSlots} {t.drawer.slotsLeft})
                 </button>
               )}
             </div>
@@ -358,21 +361,21 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
               {/* Trip Type */}
               <div>
                 <label className="block text-[12px] font-semibold text-ink mb-2">
-                  Occasion / Trip Type
+                  {t.drawer.occasionLabel}
                 </label>
                 <div className="flex flex-wrap gap-1.5">
-                  {TRIP_TYPES.map((t) => (
+                  {TRIP_TYPES.map((trip) => (
                     <button
                       type="button"
-                      key={t.id}
-                      onClick={() => onChangeDetails({ tripType: t.id as TripType })}
+                      key={trip.id}
+                      onClick={() => onChangeDetails({ tripType: trip.id as TripType })}
                       className={`h-8 px-3 rounded-full text-[12px] font-medium transition-colors ${
-                        bookingDetails.tripType === t.id
+                        bookingDetails.tripType === trip.id
                           ? 'bg-ink text-white'
                           : 'bg-surface text-inkSoft hover:text-ink'
                       }`}
                     >
-                      {t.label}
+                      {t.tripLabels[trip.id]}
                     </button>
                   ))}
                 </div>
@@ -554,30 +557,29 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
             <div className="space-y-1.5 text-[13px] mb-3.5">
               <div className="flex justify-between text-inkSoft">
                 <span>
-                  Rental ({totalCars} car{totalCars > 1 ? 's' : ''} × {days} day
-                  {days > 1 ? 's' : ''})
+                  {t.drawer.rentalLabel} ({totalCars} {t.fleet.cars} × {days} {days > 1 ? t.fleet.days : t.fleet.day})
                 </span>
                 <span className="tabular-nums text-ink">{formatINR(baseTotal)}</span>
               </div>
               {decorTotal > 0 && (
                 <div className="flex justify-between text-inkSoft">
-                  <span>Wedding decor</span>
+                  <span>{t.drawer.decorLabel}</span>
                   <span className="tabular-nums text-ink">{formatINR(decorTotal)}</span>
                 </div>
               )}
               <div className="flex justify-between text-inkSoft">
-                <span>Driver allowance (₹300/car/day)</span>
+                <span>{t.drawer.driverLabel}</span>
                 <span className="tabular-nums text-ink">{formatINR(driverAllowance)}</span>
               </div>
               {bulkDiscountAmount > 0 && (
                 <div className="flex justify-between text-electric font-semibold">
-                  <span>Bulk fleet discount ({bulkDiscountPercent}%)</span>
+                  <span>{t.drawer.bulkDiscountLabel} ({bulkDiscountPercent}%)</span>
                   <span className="tabular-nums">-{formatINR(bulkDiscountAmount)}</span>
                 </div>
               )}
               <div className="pt-2 border-t border-hairlineSoft flex justify-between items-baseline">
                 <span className="font-display font-bold text-[15px] text-ink">
-                  Estimated Total
+                  {t.drawer.estimatedTotal}
                 </span>
                 <span className="font-display font-bold text-[22px] text-ink tabular-nums">
                   {formatINR(grandTotal)}
@@ -586,13 +588,30 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
             </div>
 
             {step === 'fleet' ? (
-              <button
-                onClick={() => setStep('details')}
-                className="w-full h-12 rounded-full bg-ink text-white text-[14px] font-semibold hover:bg-neutral-800 transition-colors flex items-center justify-center gap-2"
-              >
-                Continue to trip details
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                <button
+                  onClick={() => setStep('details')}
+                  className="sm:col-span-3 h-11 rounded-full bg-ink text-white text-[13.5px] font-semibold hover:bg-neutral-800 transition-colors flex items-center justify-center gap-1.5"
+                >
+                  {t.drawer.continueBtn}
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <a
+                  href={BUSINESS_CONTACT.whatsappUrl(
+                    `Hello Vinod Travels, I want to book ${totalCars} cars (${enrichedItems
+                      .map((i) => `${i.quantity}x ${i.vehicle.name}`)
+                      .join(', ')}) for ${bookingDetails.pickupDate}. Est total: ${formatINR(
+                      grandTotal
+                    )}.`
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="sm:col-span-2 h-11 rounded-full bg-surface text-ink border border-hairline text-[13px] font-semibold hover:bg-surfaceHover transition-colors flex items-center justify-center gap-1.5"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-electric" />
+                  {t.drawer.whatsappQuick}
+                </a>
+              </div>
             ) : (
               <button
                 type="submit"
@@ -600,12 +619,12 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
                 className="w-full h-12 rounded-full bg-ink text-white text-[14px] font-semibold hover:bg-neutral-800 transition-colors flex items-center justify-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
-                {currentUser ? 'Confirm booking' : 'Log in & confirm booking'}
+                {currentUser ? t.drawer.confirmBtn : t.drawer.loginConfirmBtn}
               </button>
             )}
             <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-inkSoft">
               <ShieldCheck className="w-3.5 h-3.5" />
-              Tolls &amp; parking at actuals · Free modification up to 24h prior
+              {t.drawer.footerNote}
             </p>
           </div>
         )}

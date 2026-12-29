@@ -2,6 +2,16 @@ import { EventPackage, TripType, Vehicle, VehicleCategory } from '../types';
 
 export const MAX_TOTAL_CARS = 30;
 
+export const BUSINESS_CONTACT = {
+  name: 'Vinod Travels',
+  phoneRaw: '9839274633',
+  phoneIntl: '+919839274633',
+  phoneDisplay: '+91 98392 74633',
+  email: 'vinodyashgas@gmail.com',
+  whatsappUrl: (message: string) =>
+    `https://wa.me/919839274633?text=${encodeURIComponent(message)}`,
+};
+
 export const DECOR_PRICING = {
   none: { label: 'Standard Clean', price: 0, desc: 'Spotless AC car with white ribbons off' },
   minimal: { label: 'Minimal Ribbon', price: 600, desc: 'Satin door & hood ribbons for baraat' },

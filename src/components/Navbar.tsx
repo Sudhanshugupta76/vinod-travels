@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { CalendarCheck, ChevronDown, LogOut, Menu, ShoppingBag, User, X } from 'lucide-react';
 import { MAX_TOTAL_CARS } from '../data/fleetData';
+import { TEXT, useLanguage } from '../i18n/LanguageContext';
 import { UserAccount } from '../types';
 
 interface NavbarProps {
@@ -47,6 +48,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { lang, setLang } = useLanguage();
+  const t = TEXT[lang];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -65,11 +68,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   const navLinks = [
-    { label: 'Fleet', href: '#fleet' },
-    { label: 'Packages', href: '#packages' },
-    { label: 'Discounts', href: '#discounts' },
-    { label: 'Reviews', href: '#reviews' },
-    { label: 'FAQ', href: '#faq' },
+    { label: t.nav.fleet, href: '#fleet' },
+    { label: t.nav.packages, href: '#packages' },
+    { label: t.nav.discounts, href: '#discounts' },
+    { label: t.nav.reviews, href: '#reviews' },
+    { label: t.nav.faq, href: '#faq' },
   ];
 
   const initials = currentUser
@@ -95,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <BrandMark className="w-7 h-7 transition-transform duration-200 group-hover:scale-105" />
           <div className="flex flex-col leading-none">
             <span className="font-display font-bold text-[15px] tracking-[-0.02em] text-ink">
-              Vinod Travels
+              {t.brand}
             </span>
           </div>
         </a>
@@ -115,6 +118,36 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right Actions */}
         <div className="flex items-center gap-2">
+          {/* Hindi / English Pill Switcher */}
+          <div
+            className="hidden sm:inline-flex items-center p-0.5 rounded-full bg-surface border border-hairlineSoft"
+            role="group"
+            aria-label="Language switcher"
+          >
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`h-7 px-2.5 rounded-full text-[11.5px] font-semibold transition-all ${
+                lang === 'en'
+                  ? 'bg-white text-ink shadow-sm'
+                  : 'text-inkSoft hover:text-ink'
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('hi')}
+              className={`h-7 px-2.5 rounded-full text-[11.5px] font-semibold transition-all ${
+                lang === 'hi'
+                  ? 'bg-white text-ink shadow-sm'
+                  : 'text-inkSoft hover:text-ink'
+              }`}
+            >
+              हिंदी
+            </button>
+          </div>
+
           {/* Fleet Cart Pill */}
           <button
             onClick={onOpenCart}
@@ -126,7 +159,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label="Open fleet cart"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Fleet</span>
+            <span className="hidden sm:inline">{t.nav.fleetBtn}</span>
             <span
               className={`inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[11px] font-bold leading-none ${
                 totalCars > 0 ? 'bg-electric text-white' : 'bg-white text-ink'
@@ -169,7 +202,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   >
                     <span className="flex items-center gap-2.5">
                       <CalendarCheck className="w-4 h-4 text-electric" />
-                      My Bookings
+                      {t.nav.myBookings}
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-surface text-[11px] font-semibold text-ink">
                       {bookingsCount}
@@ -183,7 +216,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-[13.5px] font-medium text-inkSoft hover:text-red-600 hover:bg-red-50/70 transition-colors mt-0.5"
                   >
                     <LogOut className="w-4 h-4" />
-                    Log out
+                    {t.nav.logout}
                   </button>
                 </div>
               )}
@@ -194,13 +227,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => onOpenAuth('login')}
                 className="h-9 px-3.5 rounded-full text-[13px] font-medium text-inkSoft hover:text-ink hover:bg-surface transition-colors"
               >
-                Log in
+                {t.nav.login}
               </button>
               <button
                 onClick={() => onOpenAuth('signup')}
                 className="h-9 px-4 rounded-full text-[13px] font-semibold bg-ink text-white hover:bg-neutral-800 transition-colors"
               >
-                Sign up
+                {t.nav.signup}
               </button>
             </div>
           )}
@@ -220,6 +253,28 @@ export const Navbar: React.FC<NavbarProps> = ({
       {mobileOpen && (
         <div className="md:hidden mx-auto max-w-[1200px] mt-2 rounded-[20px] bg-white border border-hairline shadow-float p-3 animate-fade-in-up">
           <div className="flex flex-col gap-1">
+            {/* Mobile Language Switcher */}
+            <div className="mb-1 p-1 rounded-full bg-surface grid grid-cols-2 gap-1">
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`h-8 rounded-full text-[12.5px] font-semibold transition-all ${
+                  lang === 'en' ? 'bg-white text-ink shadow-sm' : 'text-inkSoft'
+                }`}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('hi')}
+                className={`h-8 rounded-full text-[12.5px] font-semibold transition-all ${
+                  lang === 'hi' ? 'bg-white text-ink shadow-sm' : 'text-inkSoft'
+                }`}
+              >
+                हिंदी
+              </button>
+            </div>
+
             {navLinks.map((link) => (
               <a
                 key={link.href}
@@ -240,7 +295,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <span className="flex items-center gap-2">
                   <CalendarCheck className="w-4 h-4 text-electric" />
-                  My Bookings
+                  {t.nav.myBookings}
                 </span>
                 <span className="text-[12px] font-bold">{bookingsCount}</span>
               </button>
@@ -253,7 +308,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   className="h-10 rounded-full text-[13.5px] font-medium bg-surface text-ink"
                 >
-                  Log in
+                  {t.nav.login}
                 </button>
                 <button
                   onClick={() => {
@@ -263,7 +318,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="h-10 rounded-full text-[13.5px] font-semibold bg-ink text-white flex items-center justify-center gap-1.5"
                 >
                   <User className="w-3.5 h-3.5" />
-                  Sign up
+                  {t.nav.signup}
                 </button>
               </div>
             )}
