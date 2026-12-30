@@ -45,7 +45,9 @@ interface FleetDrawerProps {
   onUpdateDecor: (vehicleId: string, decor: DecorOption) => void;
   onRemoveItem: (vehicleId: string) => void;
   onClearFleet: () => void;
-  onSubmitBooking: (paymentMode: 'Pay Advance (20%)' | 'Pay at Pickup' | 'UPI / Bank Invoice') => void;
+  onSubmitBooking: (
+    paymentMode: 'Pay Advance (20%)' | 'Pay at Pickup' | 'UPI / Bank Invoice'
+  ) => Promise<boolean>;
   onRequestAuth: () => void;
 }
 
@@ -69,6 +71,7 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
     'Pay Advance (20%)' | 'Pay at Pickup' | 'UPI / Bank Invoice'
   >('Pay Advance (20%)');
   const [error, setError] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { lang } = useLanguage();
   const t = TEXT[lang];
 
@@ -111,7 +114,7 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
   const nextTier = BULK_DISCOUNT_TIERS.find((t) => totalCars < t.minCars);
   const carsToNextTier = nextTier ? nextTier.minCars - totalCars : 0;
 
-  const handleConfirm = (e: React.FormEvent) => {
+  const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (totalCars === 0) {
@@ -130,8 +133,22 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
       onRequestAuth();
       return;
     }
-    onSubmitBooking(paymentMode);
-    setStep('fleet');
+    setIsSubmitting(true);
+    try {
+      const bookingSaved = await onSubmitBooking(paymentMode);
+      if (bookingSaved) {
+        setStep('fleet');
+        setError('');
+      }
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : 'Unable to save this booking. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -616,10 +633,17 @@ export const FleetDrawer: React.FC<FleetDrawerProps> = ({
               <button
                 type="submit"
                 form="vinod-booking-form"
-                className="w-full h-12 rounded-full bg-ink text-white text-[14px] font-semibold hover:bg-neutral-800 transition-colors flex items-center justify-center gap-2"
+                disabled={isSubmitting}
+                className="w-full h-12 rounded-full bg-ink text-white text-[14px] font-semibold hover:bg-neutral-800 disabled:opacity-60 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
-                {currentUser ? t.drawer.confirmBtn : t.drawer.loginConfirmBtn}
+                {isSubmitting
+                  ? 'Opening secure checkout...'
+                  : currentUser && paymentMode === 'Pay Advance (20%)'
+                    ? `Pay ${formatINR(advanceAmount)} advance`
+                    : currentUser
+                      ? t.drawer.confirmBtn
+                      : t.drawer.loginConfirmBtn}
               </button>
             )}
             <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-inkSoft">

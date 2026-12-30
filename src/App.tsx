@@ -53,6 +53,37 @@ import { MyBookingsModal } from './components/MyBookingsModal';
 import { PackagesSection } from './components/PackagesSection';
 import { InfoSections } from './components/InfoSections';
 
+interface RazorpayPaymentResponse {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayCheckoutOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  prefill: { name: string; email: string; contact: string };
+  theme: { color: string };
+  handler: (response: RazorpayPaymentResponse) => void;
+  modal: { ondismiss: () => void };
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayCheckoutOptions) => {
+      open: () => void;
+      on: (
+        event: 'payment.failed',
+        handler: (response: { error?: { description?: string } }) => void
+      ) => void;
+    };
+  }
+}
+
 function getTodayISO(offsetDays = 0): string {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
@@ -299,13 +330,13 @@ export function App() {
   };
 
   // Submit Booking Handler
-  const handleSubmitBooking = (
+  const handleSubmitBooking = async (
     paymentMode: 'Pay Advance (20%)' | 'Pay at Pickup' | 'UPI / Bank Invoice'
-  ) => {
+  ): Promise<boolean> => {
     if (!currentUser) {
       setAuthMode('login');
       setIsAuthOpen(true);
-      return;
+      return false;
     }
 
     const isWedding = bookingDetails.tripType === 'wedding';
@@ -375,12 +406,136 @@ export function App() {
       eventNotes: bookingDetails.eventNotes.trim(),
     };
 
-    const nextBookings = [newBooking, ...bookings];
-    setBookings(nextBookings);
-    saveBookings(nextBookings);
-    setFleetItems([]);
-    setIsCartOpen(false);
-    setConfirmedBooking(newBooking);
+    const saveBooking = async () => {
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newBooking),
+      });
+      const result = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        throw new Error(result.error || 'Unable to save booking to the admin register.');
+      }
+
+      const nextBookings = [newBooking, ...bookings];
+      setBookings(nextBookings);
+      saveBookings(nextBookings);
+      setFleetItems([]);
+      setIsCartOpen(false);
+      setConfirmedBooking(newBooking);
+    };
+
+    if (paymentMode !== 'Pay Advance (20%)') {
+      try {
+        await saveBooking();
+        return true;
+      } catch (error) {
+        showToast(
+          error instanceof Error ? error.message : 'Unable to save this booking.'
+        );
+        return false;
+      }
+    }
+
+    const razorpayKey = (
+      import.meta as ImportMeta & { env: { VITE_RAZORPAY_KEY_ID?: string } }
+    ).env.VITE_RAZORPAY_KEY_ID;
+
+    if (!razorpayKey || !window.Razorpay) {
+      showToast('Online checkout is not configured. Please contact Vinod Travels.');
+      return false;
+    }
+
+    try {
+      const orderResponse = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: newBooking.advancePaid * 100,
+          currency: 'INR',
+          receipt: newBooking.id,
+        }),
+      });
+      const orderData = (await orderResponse.json()) as {
+        order_id?: string;
+        amount?: number;
+        currency?: string;
+        error?: string;
+      };
+
+      if (!orderResponse.ok || !orderData.order_id || !orderData.amount || !orderData.currency) {
+        throw new Error(orderData.error || 'Could not start the payment. Please try again.');
+      }
+
+      return await new Promise<boolean>((resolve) => {
+        let settled = false;
+        const finish = (success: boolean) => {
+          if (settled) return;
+          settled = true;
+          resolve(success);
+        };
+        const checkout = new window.Razorpay!({
+          key: razorpayKey,
+          amount: orderData.amount!,
+          currency: orderData.currency!,
+          name: 'Vinod Travels',
+          description: `Booking advance for ${newBooking.id}`,
+          order_id: orderData.order_id!,
+          prefill: {
+            name: newBooking.contactName,
+            email: newBooking.contactEmail,
+            contact: newBooking.contactPhone,
+          },
+          theme: { color: '#2563eb' },
+          handler: async (payment) => {
+            try {
+              const verifyResponse = await fetch('/api/verify-payment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payment),
+              });
+              const verifyData = (await verifyResponse.json()) as {
+                verified?: boolean;
+                error?: string;
+              };
+
+              if (!verifyResponse.ok || !verifyData.verified) {
+                throw new Error(verifyData.error || 'Payment verification failed.');
+              }
+
+              await saveBooking();
+              finish(true);
+            } catch (error) {
+              showToast(
+                error instanceof Error
+                  ? `Payment was received, but the booking could not be saved: ${error.message}`
+                  : 'Payment verification failed.'
+              );
+              finish(false);
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              showToast('Payment cancelled. Your booking has not been saved.');
+              finish(false);
+            },
+          },
+        });
+
+        checkout.on('payment.failed', (paymentFailure) => {
+          showToast(
+            paymentFailure.error?.description || 'Payment failed. Please try again.'
+          );
+          finish(false);
+        });
+        checkout.open();
+      });
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : 'Unable to start checkout. Please try again.'
+      );
+      return false;
+    }
   };
 
   const handleCancelBooking = (bookingId: string) => {
