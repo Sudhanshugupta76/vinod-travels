@@ -59,6 +59,37 @@ interface RazorpayPaymentResponse {
   razorpay_signature: string;
 }
 
+let razorpayScriptPromise: Promise<void> | null = null;
+
+function loadRazorpayCheckout(): Promise<void> {
+  if (window.Razorpay) return Promise.resolve();
+  if (razorpayScriptPromise) return razorpayScriptPromise;
+
+  razorpayScriptPromise = new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => {
+      if (window.Razorpay) {
+        resolve();
+      } else {
+        script.remove();
+        reject(new Error('Razorpay checkout could not be initialized.'));
+      }
+    };
+    script.onerror = () => {
+      script.remove();
+      reject(new Error('Unable to load secure payment checkout. Check your connection and try again.'));
+    };
+    document.head.appendChild(script);
+  }).catch((error: unknown) => {
+    razorpayScriptPromise = null;
+    throw error;
+  });
+
+  return razorpayScriptPromise;
+}
+
 interface RazorpayCheckoutOptions {
   key: string;
   amount: number;
@@ -441,12 +472,18 @@ export function App() {
       import.meta as ImportMeta & { env: { VITE_RAZORPAY_KEY_ID?: string } }
     ).env.VITE_RAZORPAY_KEY_ID;
 
-    if (!razorpayKey || !window.Razorpay) {
+    if (!razorpayKey) {
       showToast('Online checkout is not configured. Please contact Vinod Travels.');
       return false;
     }
 
     try {
+      await loadRazorpayCheckout();
+      const RazorpayCheckout = window.Razorpay;
+      if (!RazorpayCheckout) {
+        throw new Error('Razorpay checkout could not be initialized. Please try again.');
+      }
+
       const orderResponse = await fetch('/api/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -474,7 +511,7 @@ export function App() {
           settled = true;
           resolve(success);
         };
-        const checkout = new window.Razorpay!({
+        const checkout = new RazorpayCheckout({
           key: razorpayKey,
           amount: orderData.amount!,
           currency: orderData.currency!,
